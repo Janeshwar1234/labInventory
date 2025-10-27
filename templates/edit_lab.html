@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipment Manager | Edit Lab</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        /* Custom Font Setup */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Dark, professional background */
+            background: linear-gradient(145deg, #1f2937 0%, #374151 50%, #4c1d95 100%);
+            min-height: 100vh;
+            padding: 2rem 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Form Card Styling */
+        .lab-management-container {
+            background-color: rgba(30, 41, 59, 0.95); /* Dark slate background */
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Input and Button Styling */
+        input:focus, textarea:focus {
+            border-color: #a855f7; /* Violet focus ring */
+            box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.5);
+        }
+
+        .submit-button {
+            /* Multicolored gradient for action button */
+            background: linear-gradient(90deg, #a855f7, #ec4899, #f97316);
+            background-size: 200% auto;
+            transition: background-position 0.5s, transform 0.3s;
+        }
+
+        .submit-button:hover {
+            background-position: right center;
+            transform: scale(1.02);
+            box-shadow: 0 10px 15px -3px rgba(168, 85, 247, 0.5), 0 4px 6px -2px rgba(168, 85, 247, 0.05);
+        }
+
+        /* Computer Card Styles for Detailed Inventory */
+        .computer-card {
+            transition: background-color 0.3s, transform 0.3s;
+        }
+        .computer-card:hover {
+            transform: translateY(-2px);
+            background-color: #2b3952;
+        }
+        .status-icon {
+            cursor: pointer;
+            transition: color 0.3s, transform 0.3s;
+        }
+        .status-icon:hover {
+            transform: scale(1.1);
+        }
+        .issue-field {
+            transition: all 0.5s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+            padding-top: 0;
+            opacity: 0;
+        }
+        .issue-field.active {
+            max-height: 200px;
+            padding-top: 1rem;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body onload="initializePage()">
+
+    <div class="lab-management-container w-full max-w-5xl p-8 lg:p-12 rounded-2xl shadow-2xl mx-4 text-white">
+
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-3 leading-tight">
+                <span class="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-pink-400 to-orange-400">
+                    Edit Lab Inventory: <span id="lab-id-display">Loading...</span>
+                </span>
+            </h1>
+            <p class="text-lg text-gray-400">Modify the configuration and detailed inventory status.</p>
+        </header>
+
+        <form id="editLabForm" onsubmit="handleSave(event)">
+            
+            <!-- Core Configuration Section -->
+            <h2 class="text-2xl font-semibold mb-6 border-b border-gray-700 pb-3 text-violet-400 flex items-center">
+                <i class="fas fa-tools mr-3"></i> Core Configuration
+            </h2>
+
+            <!-- Lab Name / ID -->
+            <div class="mb-10">
+                <label for="lab_name" class="block mb-2 text-sm font-medium text-gray-300">Lab Name / ID (e.g., CS-101)</label>
+                <div class="relative">
+                    <input type="text" id="lab_name" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg block w-full pl-10 p-3" placeholder="Lab Name" required>
+                    <i class="fas fa-building absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
+            </div>
+
+            <h2 class="text-2xl font-semibold mb-6 border-b border-gray-700 pb-3 text-pink-400 flex items-center">
+                <i class="fas fa-calculator mr-3"></i> Equipment Counts
+            </h2>
+
+            <!-- Grid for Equipment Counts (Responsive 3 columns on large screens) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+
+                <!-- Computers (Count is linked to detailed inventory below) -->
+                <div>
+                    <label for="num_computers" class="block mb-2 text-sm font-medium text-gray-300">Number of Computers</label>
+                    <div class="relative">
+                        <!-- Input is now editable and has an onchange handler to update the detailed list -->
+                        <input type="number" id="num_computers" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg block w-full pl-10 p-3" min="1" required onchange="updateDetailedInventory()">
+                        <i class="fas fa-desktop absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+                
+                <!-- Monitors -->
+                <div>
+                    <label for="num_monitors" class="block mb-2 text-sm font-medium text-gray-300">Number of Monitors</label>
+                    <div class="relative">
+                        <input type="number" id="num_monitors" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg block w-full pl-10 p-3" min="0" required>
+                        <i class="fas fa-tv absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- Mouse -->
+                <div>
+                    <label for="num_mouse" class="block mb-2 text-sm font-medium text-gray-300">Number of Mouse</label>
+                    <div class="relative">
+                        <input type="number" id="num_mouse" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg block w-full pl-10 p-3" min="0" required>
+                        <i class="fas fa-mouse-pointer absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+                
+                <!-- Keyboards -->
+                <div>
+                    <label for="num_keyboards" class="block mb-2 text-sm font-medium text-gray-300">Number of Keyboards</label>
+                    <div class="relative">
+                        <input type="number" id="num_keyboards" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg block w-full pl-10 p-3" min="0" required>
+                        <i class="fas fa-keyboard absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+                <!-- END OF ADDED FIELD -->
+
+                <!-- Computer Chair -->
+                <div>
+                    <label for="num_chairs" class="block mb-2 text-sm font-medium text-gray-300">Number of Computer Chairs</label>
+                    <div class="relative">
+                        <input type="number" id="num_chairs" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg block w-full pl-10 p-3" min="0" required>
+                        <i class="fas fa-chair absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- Ethernet Cables -->
+                <div>
+                    <label for="num_cables" class="block mb-2 text-sm font-medium text-gray-300">Number of Ethernet Cables</label>
+                    <div class="relative">
+                        <input type="number" id="num_cables" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg block w-full pl-10 p-3" min="0" required>
+                        <i class="fas fa-network-wired absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+                
+                <!-- CPU (Desktops) -->
+                <div>
+                    <label for="num_cpu" class="block mb-2 text-sm font-medium text-gray-300">Number of CPU Units</label>
+                    <div class="relative">
+                        <input type="number" id="num_cpu" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg block w-full pl-10 p-3" min="0" required>
+                        <i class="fas fa-microchip absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+            </div> <!-- End of Equipment Counts Grid -->
+
+
+            <h2 class="text-2xl font-semibold mb-6 border-b border-gray-700 pb-3 text-orange-400 flex items-center">
+                <i class="fas fa-clipboard-list mr-3"></i> Lab Requirements and Notes
+            </h2>
+
+            <!-- Text Areas for Requirements -->
+            <div class="space-y-6 mb-10">
+                
+                <div>
+                    <label for="issues_in_lab" class="block mb-2 text-sm font-medium text-gray-300">Current Issues in Lab (Optional)</label>
+                    <textarea id="issues_in_lab" rows="3" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg block w-full p-3 transition duration-300" placeholder="e.g., HVAC needs repair, three monitors have dead pixels."></textarea>
+                </div>
+
+                <div>
+                    <label for="future_requirements" class="block mb-2 text-sm font-medium text-gray-300">Future Requirements (Long-term Planning)</label>
+                    <textarea id="future_requirements" rows="4" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg block w-full p-3 transition duration-300" placeholder="e.g., Plan to upgrade all GPUs next fiscal year, requires 5 new servers for research."></textarea>
+                </div>
+
+                <div>
+                    <label for="immediate_requirements" class="block mb-2 text-sm font-medium text-gray-300">Immediate Requirements (Urgent Needs)</label>
+                    <textarea id="immediate_requirements" rows="3" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg block w-full p-3 transition duration-300" placeholder="e.g., Need a replacement projector bulb ASAP, one power strip is sparking."></textarea>
+                </div>
+            </div> <!-- End of Text Areas -->
+
+            <!-- Detailed Inventory Section -->
+            <h2 class="text-2xl font-semibold mb-6 pt-6 border-t border-gray-700 pb-3 text-violet-400 flex items-center">
+                <i class="fas fa-desktop mr-3"></i> Detailed Computer Inventory Status
+            </h2>
+
+            <div id="computers-list" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                <!-- Computer cards will be dynamically inserted here by JavaScript -->
+                <div id="loading-message" class="col-span-1 md:col-span-2 text-center text-lg text-gray-400 py-8">
+                    <i class="fas fa-sync-alt fa-spin mr-3"></i> Loading detailed inventory...
+                </div>
+            </div>
+
+            <!-- Save Button -->
+            <button type="submit" class="submit-button w-full text-white font-bold py-4 px-4 rounded-xl text-xl flex items-center justify-center tracking-wider mt-8">
+                <i class="fas fa-save mr-3"></i>
+                Save Changes to Lab
+            </button>
+
+            <!-- Back to Dashboard Link -->
+            <div class="text-center mt-6">
+                <a href="/dashboard" class="text-sm text-gray-400 hover:text-violet-400 transition duration-300 font-medium flex items-center justify-center">
+                    <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+                </a>
+            </div>
+        </form>
+        
+        <!-- Simple Message Box for Frontend Feedback (replacing alert()) -->
+        <div id="message-box" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+            <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full transform transition-all duration-300 scale-95 opacity-0" id="message-content">
+                <h3 class="text-xl font-bold text-gray-800 mb-3" id="message-title"></h3>
+                <p class="text-gray-600 mb-4" id="message-text"></p>
+                <button onclick="hideMessage()" class="w-full bg-violet-500 text-white font-semibold py-2 rounded-lg hover:bg-violet-600 transition">Understood</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLabId = ''; // To store the ID of the lab being edited
+        let labInventory = []; // To store the detailed inventory for generating cards
+
+        // --- Custom Message Box Implementation ---
+        const msgBox = document.getElementById('message-box');
+        const msgContent = document.getElementById('message-content');
+        const msgTitle = document.getElementById('message-title');
+        const msgText = document.getElementById('message-text');
+
+        function showMessage(title, text) {
+            msgTitle.textContent = title;
+            msgText.innerHTML = text;
+            msgBox.classList.remove('hidden');
+            msgBox.classList.add('flex');
+
+            setTimeout(() => {
+                msgContent.classList.remove('scale-95', 'opacity-0');
+                msgContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function hideMessage() {
+            msgContent.classList.remove('scale-100', 'opacity-100');
+            msgContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                msgBox.classList.remove('flex');
+                msgBox.classList.add('hidden');
+            }, 300);
+        }
+        
+        // --- Initialization and Data Loading ---
+
+        function getLabIdFromQuery() {
+            const params = new URLSearchParams(window.location.search);
+            // Default to a mock ID if not found, to simulate loading
+            return params.get('labId') || 'CS-205'; 
+        }
+
+        function initializePage() {
+            currentLabId = getLabIdFromQuery();
+            document.getElementById('lab-id-display').textContent = currentLabId;
+            fetchLabDataAndPopulateForm(currentLabId);
+        }
+
+        /**
+         * Simulates fetching data from a database and populating the form fields.
+         */
+        function fetchLabDataAndPopulateForm(labId) {
+            // --- Mock Data Retrieval (Simulating fetching from DB) ---
+            const labData = {
+                labName: `${labId} Main Lab`,
+                numComputers: 12,
+                numMonitors: 24,
+                numMouse: 12, 
+                numKeyboards: 12, 
+                numChairs: 12,
+                numCables: 15,
+                numCpu: 12,
+                issuesInLab: 'Projector bulb is dim. Two chairs have broken wheels.',
+                futureRequirements: 'Upgrade RAM in all units next quarter.',
+                immediateRequirements: 'Replace projector bulb ASAP.',
+                detailedInventory: [
+                    { unit: 1, assignedTo: 'Student 1', isWorking: true, issue: null },
+                    { unit: 2, assignedTo: 'Student 2', isWorking: false, issue: 'Blue screen error on boot.' },
+                    { unit: 3, assignedTo: 'Instructor PC', isWorking: true, issue: null },
+                    { unit: 4, assignedTo: 'Student 4', isWorking: true, issue: null },
+                    { unit: 5, assignedTo: 'Student 5', isWorking: false, issue: 'Dead network card (no link light).' },
+                    { unit: 6, assignedTo: 'Student 6', isWorking: true, issue: null },
+                    { unit: 7, assignedTo: 'Student 7', isWorking: true, issue: null },
+                    { unit: 8, assignedTo: 'Student 8', isWorking: true, issue: null },
+                    { unit: 9, assignedTo: 'Student 9', isWorking: true, issue: null },
+                    { unit: 10, assignedTo: 'Student 10', isWorking: true, issue: null },
+                    { unit: 11, assignedTo: 'Student 11', isWorking: true, issue: null },
+                    { unit: 12, assignedTo: 'Student 12', isWorking: true, issue: null },
+                ]
+            };
+
+            // Store detailed inventory globally for card generation
+            labInventory = labData.detailedInventory;
+
+            // --- Populate Core Data Fields ---
+            document.getElementById('lab_name').value = labData.labName;
+            document.getElementById('num_computers').value = labData.numComputers;
+            document.getElementById('num_monitors').value = labData.numMonitors;
+            document.getElementById('num_mouse').value = labData.numMouse;
+            document.getElementById('num_keyboards').value = labData.numKeyboards; 
+            document.getElementById('num_chairs').value = labData.numChairs;
+            document.getElementById('num_cables').value = labData.numCables;
+            document.getElementById('num_cpu').value = labData.numCpu;
+            document.getElementById('issues_in_lab').value = labData.issuesInLab;
+            document.getElementById('future_requirements').value = labData.futureRequirements;
+            document.getElementById('immediate_requirements').value = labData.immediateRequirements;
+
+            // --- Generate Detailed Inventory Cards ---
+            generateComputerCards(labInventory);
+        }
+
+        // --- Detailed Inventory Dynamic Resizing Logic ---
+
+        /**
+         * Collects the current state of the detailed inventory cards from the DOM
+         * before resizing, ensuring current user edits are not lost.
+         */
+        function getCurrentDetailedInventoryFromDOM() {
+            const currentInventory = [];
+            // Use the current length of the global array as the limit to prevent checking non-existent DOM elements
+            const count = labInventory.length; 
+
+            for (let i = 1; i <= count; i++) {
+                const icon = document.getElementById(`status-icon-${i}`);
+                // Safely determine status, defaulting to working
+                const isWorking = icon ? icon.getAttribute('data-working') === 'true' : true; 
+                
+                currentInventory.push({
+                    unit: i,
+                    // Use optional chaining for resilience in case element is gone
+                    assignedTo: document.getElementById(`assigned-to-${i}`)?.value || `Unit ${i}`, 
+                    isWorking: isWorking,
+                    issue: isWorking ? null : document.getElementById(`issue-desc-${i}`)?.value || 'Unspecified Issue'
+                });
+            }
+            return currentInventory;
+        }
+
+        /**
+         * Handles changes to the Number of Computers field, resizing the
+         * detailed inventory list and redrawing the cards.
+         */
+        function updateDetailedInventory() {
+            const numInput = document.getElementById('num_computers');
+            const newCount = parseInt(numInput.value, 10);
+            const currentCount = labInventory.length;
+
+            if (isNaN(newCount) || newCount < 1) {
+                // Reset to current count if invalid input is provided
+                numInput.value = currentCount || 1; 
+                showMessage("Invalid Input", "The number of computers must be 1 or more.");
+                return;
+            }
+
+            // 1. Snapshot the current state of the existing cards before resizing
+            let workingInventory = getCurrentDetailedInventoryFromDOM();
+            
+            // 2. Adjust the global labInventory array
+            if (newCount > currentCount) {
+                // INCREASE: Add new units
+                for (let i = currentCount + 1; i <= newCount; i++) {
+                    workingInventory.push({
+                        unit: i,
+                        assignedTo: `New Unit ${i}`,
+                        isWorking: true,
+                        issue: null
+                    });
+                }
+                showMessage("Inventory Increased", `Added **${newCount - currentCount}** new computer unit(s). Please review their details below.`);
+            } else if (newCount < currentCount) {
+                // DECREASE: Truncate units, and alert user if data is lost
+                const removedUnits = workingInventory.slice(newCount);
+                if (removedUnits.some(unit => !unit.isWorking || unit.issue)) {
+                    showMessage("Warning: Units Removed", `Removed **${currentCount - newCount}** unit(s). Note: Some removed units had reported issues/assignments.`);
+                } else {
+                     showMessage("Inventory Decreased", `Removed **${currentCount - newCount}** unit(s).`);
+                }
+            }
+            
+            // Set the new labInventory
+            labInventory = workingInventory.slice(0, newCount);
+
+            // 3. Redraw the cards
+            generateComputerCards(labInventory);
+        }
+
+        // --- Detailed Inventory Logic ---
+
+        /**
+         * Toggles the status of an individual computer unit (Working/Not Working).
+         * Opens or closes the issue description field accordingly.
+         */
+        function toggleComputerStatus(index) {
+            const icon = document.getElementById(`status-icon-${index}`);
+            const issueField = document.getElementById(`issue-field-${index}`);
+            const issueDescInput = document.getElementById(`issue-desc-${index}`);
+            
+            if (!icon || !issueField) return;
+
+            const isWorking = icon.getAttribute('data-working') === 'true';
+
+            if (isWorking) {
+                // Change to Not Working (Red X)
+                icon.classList.remove('text-green-400', 'fa-check-circle');
+                icon.classList.add('text-red-400', 'fa-times-circle');
+                icon.setAttribute('data-working', 'false');
+                issueField.classList.add('active');
+            } else {
+                // Change to Working (Green Check)
+                icon.classList.remove('text-red-400', 'fa-times-circle');
+                icon.classList.add('text-green-400', 'fa-check-circle');
+                icon.setAttribute('data-working', 'true');
+                issueField.classList.remove('active');
+                // Optional: Clear issue field when marking as working
+                if (issueDescInput) {
+                    issueDescInput.value = ''; 
+                }
+            }
+        }
+
+        /**
+         * Dynamically generates the list of computer cards based on the loaded inventory.
+         */
+        function generateComputerCards(inventory) {
+            const listContainer = document.getElementById('computers-list');
+            listContainer.innerHTML = ''; // Clear loading message
+
+            if (inventory.length === 0) {
+                 listContainer.innerHTML = `
+                    <div class="col-span-1 md:col-span-2 text-center text-lg text-gray-400 py-8">
+                        <i class="fas fa-exclamation-circle mr-3"></i> No computer units defined for this lab.
+                    </div>
+                 `;
+                 return;
+            }
+
+            inventory.forEach(item => {
+                const index = item.unit;
+                const isWorking = item.isWorking;
+                const statusClass = isWorking ? 'text-green-400 fa-check-circle' : 'text-red-400 fa-times-circle';
+                const issueClass = (item.issue && !isWorking) ? 'active' : ''; // Ensure the issue field is active if there is an existing issue
+                const issueText = item.issue || '';
+
+                const cardHTML = `
+                    <div class="computer-card bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700 relative">
+                        <!-- Header with Status Icon -->
+                        <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-700">
+                            <h3 class="text-xl font-semibold text-pink-300 flex items-center">
+                                <i class="fas fa-laptop-code mr-3 text-2xl text-violet-400"></i>
+                                Unit ${index}
+                            </h3>
+                            <i id="status-icon-${index}" 
+                                class="status-icon fas ${statusClass} text-2xl"
+                                data-working="${isWorking}"
+                                onclick="toggleComputerStatus(${index})"
+                                title="Click to toggle Working/Not Working">
+                            </i>
+                        </div>
+
+                        <!-- Assigned To Field -->
+                        <div class="mb-4">
+                            <label for="assigned-to-${index}" class="block mb-2 text-sm font-medium text-gray-300">Assigned To</label>
+                            <div class="relative">
+                                <input type="text" id="assigned-to-${index}" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg block w-full pl-10 p-3" placeholder="User Name or Department" value="${item.assignedTo || ''}">
+                                <i class="fas fa-user-tag absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                        </div>
+
+                        <!-- Issue Description Field -->
+                        <div id="issue-field-${index}" class="issue-field ${issueClass}">
+                            <label for="issue-desc-${index}" class="block mb-2 text-sm font-medium text-red-400">Issue Description</label>
+                            <textarea id="issue-desc-${index}" rows="2" class="bg-gray-700 border border-red-600 text-white text-sm rounded-lg block w-full p-3" placeholder="Describe the specific hardware or software issue here.">${issueText}</textarea>
+                        </div>
+                    </div>
+                `;
+                listContainer.insertAdjacentHTML('beforeend', cardHTML);
+            });
+        }
+
+        // --- Submission Logic ---
+
+        /**
+         * Collects data from the core configuration fields (top section).
+         */
+        function collectCoreData() {
+            // Note: numComputers is collected from the potentially changed input field value.
+            return {
+                labName: document.getElementById('lab_name').value,
+                numComputers: parseInt(document.getElementById('num_computers').value, 10),
+                numMonitors: parseInt(document.getElementById('num_monitors').value, 10),
+                numMouse: parseInt(document.getElementById('num_mouse').value, 10),
+                numKeyboards: parseInt(document.getElementById('num_keyboards').value, 10), 
+                numChairs: parseInt(document.getElementById('num_chairs').value, 10),
+                numCables: parseInt(document.getElementById('num_cables').value, 10),
+                numCpu: parseInt(document.getElementById('num_cpu').value, 10),
+                issuesInLab: document.getElementById('issues_in_lab').value,
+                futureRequirements: document.getElementById('future_requirements').value,
+                immediateRequirements: document.getElementById('immediate_requirements').value,
+            };
+        }
+
+        /**
+         * Handles the form submission to save all changes.
+         */
+        function handleSave(event) {
+            event.preventDefault();
+            
+            // 1. Collect updated Core Configuration Data
+            const updatedCoreData = collectCoreData();
+
+            // Input Validation (Basic check)
+            if (!updatedCoreData.labName || isNaN(updatedCoreData.numComputers)) {
+                showMessage("Validation Error", "Please ensure the Lab Name and Computer Count are valid.");
+                return;
+            }
+
+            // 2. Collect Updated Detailed Inventory Status from the current DOM state
+            // This is safer than relying solely on the global 'labInventory' variable 
+            // since users interact directly with the DOM cards.
+            const finalDetailedInventory = getCurrentDetailedInventoryFromDOM();
+
+
+            // Final check on counts vs detailed inventory size
+            if (finalDetailedInventory.length !== updatedCoreData.numComputers) {
+                 // This should technically not happen due to the updateDetailedInventory logic, but is a safe guard
+                 updatedCoreData.numComputers = finalDetailedInventory.length;
+                 document.getElementById('num_computers').value = finalDetailedInventory.length;
+                 console.warn("Mismatched computer count detected, corrected core data count to match inventory size.");
+            }
+
+            const finalUpdatedData = { ...updatedCoreData, detailedInventory: finalDetailedInventory };
+
+            console.log("Updated Data Draft:", finalUpdatedData);
+
+            // --- FRONTEND MOCK SUBMISSION ---
+            showMessage(
+                'Changes Saved!',
+                `The configuration for **${finalUpdatedData.labName || 'Unnamed Lab'}** has been updated (mock submission). The new computer unit count is **${finalUpdatedData.numComputers}**.`,
+            );
+            
+            // Redirect to dashboard after 3 seconds
+            setTimeout(() => {
+                window.location.href = '/dashboard';
+            }, 3000);
+            // --- END MOCK SUBMISSION ---
+        }
+    </script>
+</body>
+</html>

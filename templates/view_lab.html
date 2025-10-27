@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Equipment Manager | View Lab Details</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <style>
+      /* Enhanced Custom Font Setup & Advanced Color Palette */
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap");
+
+      /* Enhanced Color Variables */
+      :root {
+        /* MANDATORY COLORS FOR INVENTORY STATUS */
+        --color-dark-green: #047857;
+        --color-dark-red: #b91c1c;
+
+        /* Enhanced Accent Colors */
+        --color-neon-cyan: #00ffff;
+        --color-vibrant-magenta: #f06292;
+        --color-deep-black: #0a0a1f;
+        --color-mid-navy: #111133;
+        --color-electric-blue: #0066ff;
+        --color-plasma-purple: #8b5cf6;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background: linear-gradient(135deg, var(--color-deep-black) 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, var(--color-mid-navy) 100%);
+        min-height: 100vh;
+        padding: 2rem 0;
+        display: flex;
+        justify-content: center;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      /* Enhanced Animated Background */
+      body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: 
+          radial-gradient(circle at 20% 80%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+          radial-gradient(circle at 80% 20%, rgba(240, 98, 146, 0.1) 0%, transparent 50%),
+          radial-gradient(circle at 40% 40%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+        animation: backgroundPulse 20s ease-in-out infinite;
+        z-index: -1;
+      }
+
+      @keyframes backgroundPulse {
+        0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.3; }
+        50% { transform: scale(1.1) rotate(180deg); opacity: 0.6; }
+      }
+
+      /* Enhanced Main Card Styling */
+      .lab-view-container {
+        background: rgba(17, 17, 51, 0.95);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 3px solid var(--color-vibrant-magenta);
+        box-shadow: 
+          0 25px 50px -12px rgba(240, 98, 146, 0.4),
+          0 0 0 1px rgba(255, 255, 255, 0.05),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        color: #f8fafc;
+        animation: slideInScale 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        opacity: 0;
+        transform: translateY(50px) scale(0.9);
+      }
+
+      @keyframes slideInScale {
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      /* Enhanced Header Bar */
+      .header-bar {
+        background: linear-gradient(135deg, #6200ee, #8b5cf6, #a855f7);
+        background-size: 200% 200%;
+        color: var(--color-neon-cyan);
+        border-bottom: 3px solid var(--color-neon-cyan);
+        animation: gradientShift 4s ease-in-out infinite;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .header-bar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        animation: shimmer 3s infinite;
+      }
+
+      @keyframes gradientShift {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+      }
+
+      @keyframes shimmer {
+        0% { left: -100%; }
+        100% { left: 100%; }
+      }
+
+      /* Enhanced Data Block Cards */
+      .data-block {
+        background: rgba(26, 26, 64, 0.8);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(0, 255, 255, 0.3);
+        box-shadow: 
+          0 8px 16px rgba(0, 0, 0, 0.3),
+          0 0 0 1px rgba(255, 255, 255, 0.05);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .data-block::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--color-neon-cyan), var(--color-vibrant-magenta));
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+      }
+
+      .data-block:hover::before {
+        transform: scaleX(1);
+      }
+
+      .data-block:hover {
+        transform: translateY(-8px) scale(1.05);
+        border-color: var(--color-vibrant-magenta);
+        box-shadow: 
+          0 20px 40px -10px rgba(240, 98, 146, 0.4),
+          0 0 0 1px rgba(240, 98, 146, 0.3);
+      }
+
+      /* Enhanced Computer Card Status */
+      .status-working {
+        background: linear-gradient(135deg, var(--color-dark-green), #059669);
+        color: #fff;
+        box-shadow: 0 0 20px rgba(4, 120, 87, 0.6);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .status-working::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        animation: statusShimmer 2s infinite;
+      }
+
+      .status-issue {
+        background: linear-gradient(135deg, var(--color-dark-red), #dc2626);
+        color: #fff;
+        box-shadow: 0 0 20px rgba(185, 28, 28, 0.6);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .status-issue::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        animation: statusShimmer 2s infinite;
+      }
+
+      @keyframes statusShimmer {
+        0% { left: -100%; }
+        100% { left: 100%; }
+      }
+
+      /* Enhanced Back Button */
+      .back-button {
+        background: linear-gradient(135deg, var(--color-vibrant-magenta), #ec4899);
+        background-size: 200% 200%;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 2px solid var(--color-neon-cyan);
+        color: var(--color-deep-black);
+        font-weight: 800;
+        position: relative;
+        overflow: hidden;
+        animation: gradientPulse 3s ease-in-out infinite;
+      }
+
+      .back-button::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.6s;
+      }
+
+      .back-button:hover::before {
+        left: 100%;
+      }
+
+      .back-button:hover {
+        background-position: right center;
+        transform: scale(1.1) translateY(-2px);
+        box-shadow: 0 15px 30px -5px rgba(240, 98, 146, 0.6);
+      }
+
+      @keyframes gradientPulse {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+      }
+
+      /* Enhanced Dynamic Icon */
+      .dynamic-icon {
+        color: var(--color-neon-cyan);
+        transition: all 0.8s ease-in-out;
+        animation: iconPulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+        filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.5));
+      }
+
+      @keyframes iconPulse {
+        0%, 100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.7;
+          transform: scale(1.1);
+        }
+      }
+
+      /* Enhanced Floating Animation */
+      .floating {
+        animation: floating 3s ease-in-out infinite;
+      }
+
+      @keyframes floating {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+      }
+
+      /* Enhanced Pulse Animation */
+      .pulse-icon {
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+      }
+
+      /* Enhanced Section Dividers */
+      .section-divider {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .section-divider::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--color-neon-cyan), transparent);
+        transform: translateY(-50%);
+      }
+
+      /* Enhanced Loading Animation */
+      .loading-spinner {
+        animation: spin 1s linear infinite;
+        filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.5));
+      }
+
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      class="lab-view-container w-full max-w-7xl p-8 lg:p-12 rounded-3xl shadow-2xl mx-4"
+    >
+      <!-- Enhanced Header -->
+      <header class="header-bar text-center mb-12 p-8 rounded-t-2xl">
+        <h1 class="text-4xl md:text-5xl font-black leading-tight floating">
+          <i class="fas fa-microscope mr-4 dynamic-icon"></i> 
+          LAB DETAILS:
+          <span id="lab-id-display" class="text-cyan-300">Loading...</span>
+        </h1>
+        <p class="text-xl font-light text-white mt-4">
+          Comprehensive Lab Configuration & Inventory Status
+        </p>
+      </header>
+
+      <!-- Enhanced Core Configuration Overview -->
+      <section
+        class="mb-12 p-6 section-divider"
+      >
+        <h2
+          class="text-3xl font-bold mb-8 flex items-center floating"
+        >
+          <i
+            class="fas fa-cogs mr-4 text-3xl pulse-icon"
+            style="color: var(--color-vibrant-magenta)"
+          ></i>
+          <span style="color: var(--color-neon-cyan)">Core Lab Configuration</span>
+        </h2>
+
+        <!-- Enhanced Grid for Equipment Counts -->
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+          <!-- Lab Name -->
+          <div class="data-block p-6 rounded-xl">
+            <p class="text-sm font-bold text-white mb-2">LAB NAME</p>
+            <p
+              id="lab_name_display"
+              class="text-2xl font-black"
+              style="color: var(--color-neon-cyan)"
+            >
+              ...
+            </p>
+          </div>
+          <!-- Computers -->
+          <div class="data-block p-6 rounded-xl">
+            <p class="text-sm font-bold text-white mb-2">COMPUTERS</p>
+            <p
+              id="num_computers_display"
+              class="text-2xl font-black flex items-center"
+              style="color: var(--color-neon-cyan)"
+            >
+              <i
+                class="fas fa-desktop mr-3 text-xl pulse-icon"
+                style="color: var(--color-vibrant-magenta)"
+              ></i>
+              ...
+            </p>
+          </div>
+          <!-- Monitors -->
+          <div class="data-block p-6 rounded-xl">
+            <p class="text-sm font-bold text-white mb-2">MONITORS</p>
+            <p
+              id="num_monitors_display"
+              class="text-2xl font-black flex items-center"
+              style="color: var(--color-neon-cyan)"
+            >
+              <i
+                class="fas fa-tv mr-3 text-xl pulse-icon"
+                style="color: var(--color-vibrant-magenta)"
+              ></i>
+              ...
+            </p>
+          </div>
+          <!-- Mouse -->
+          <div class="data-block p-6 rounded-xl">
+            <p class="text-sm font-bold text-white mb-2">MOUSE</p>
+            <p
+              id="num_mouse_display"
+              class="text-2xl font-black flex items-center"
+              style="color: var(--color-neon-cyan)"
+            >
+              <i
+                class="fas fa-mouse-pointer mr-3 text-xl pulse-icon"
+                style="color: var(--color-vibrant-magenta)"
+              ></i>
+              ...
+            </p>
+          </div>
+          <!-- Keyboards -->
+          <div class="data-block p-6 rounded-xl">
+            <p class="text-sm font-bold text-white mb-2">KEYBOARDS</p>
+            <p
+              id="num_keyboards_display"
+              class="text-2xl font-black flex items-center"
+              style="color: var(--color-neon-cyan)"
+            >
+              <i
+                class="fas fa-keyboard mr-3 text-xl pulse-icon"
+                style="color: var(--color-vibrant-magenta)"
+              ></i>
+              ...
+            </p>
+          </div>
+          <!-- Chairs -->
+          <div class="data-block p-6 rounded-xl">
+            <p class="text-sm font-bold text-white mb-2">CHAIRS</p>
+            <p
+              id="num_chairs_display"
+              class="text-2xl font-black flex items-center"
+              style="color: var(--color-neon-cyan)"
+            >
+              <i
+                class="fas fa-chair mr-3 text-xl pulse-icon"
+                style="color: var(--color-vibrant-magenta)"
+              ></i>
+              ...
+            </p>
+          </div>
+          <!-- Cables -->
+          <div class="data-block p-6 rounded-xl">
+            <p class="text-sm font-bold text-white mb-2">CABLES</p>
+            <p
+              id="num_cables_display"
+              class="text-2xl font-black flex items-center"
+              style="color: var(--color-neon-cyan)"
+            >
+              <i
+                class="fas fa-network-wired mr-3 text-xl pulse-icon"
+                style="color: var(--color-vibrant-magenta)"
+              ></i>
+              ...
+            </p>
+          </div>
+          <!-- CPU -->
+          <div class="data-block p-6 rounded-xl">
+            <p class="text-sm font-bold text-white mb-2">CPU UNITS</p>
+            <p
+              id="num_cpu_display"
+              class="text-2xl font-black flex items-center"
+              style="color: var(--color-neon-cyan)"
+            >
+              <i
+                class="fas fa-microchip mr-3 text-xl pulse-icon"
+                style="color: var(--color-vibrant-magenta)"
+              ></i>
+              ...
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Enhanced Requirements and Notes Section -->
+      <section
+        class="mb-12 p-6 section-divider"
+      >
+        <h2
+          class="text-3xl font-bold mb-8 flex items-center floating"
+        >
+          <i
+            class="fas fa-clipboard-check mr-4 text-3xl pulse-icon"
+            style="color: var(--color-vibrant-magenta)"
+          ></i>
+          <span style="color: var(--color-neon-cyan)">Requirements & Status Notes</span>
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <!-- Immediate Requirements -->
+          <div class="data-block p-6 rounded-xl">
+            <p class="text-lg font-bold text-white flex items-center mb-4">
+              <i
+                class="fas fa-exclamation-triangle mr-3 text-red-400 pulse-icon"
+              ></i>
+              URGENT: Immediate Needs
+            </p>
+            <p
+              id="immediate_requirements_display"
+              class="whitespace-pre-wrap text-red-300 text-lg"
+            >
+              ...
+            </p>
+          </div>
+          <!-- Current Issues -->
+          <div class="data-block p-6 rounded-xl">
+            <p class="text-lg font-bold text-white flex items-center mb-4">
+              <i class="fas fa-bug mr-3 text-red-400 pulse-icon"></i> 
+              General Lab Issues
+            </p>
+            <p
+              id="issues_in_lab_display"
+              class="whitespace-pre-wrap text-red-300 text-lg"
+            >
+              ...
+            </p>
+          </div>
+          <!-- Future Requirements -->
+          <div class="data-block p-6 rounded-xl">
+            <p class="text-lg font-bold text-white flex items-center mb-4">
+              <i
+                class="fas fa-calendar-alt mr-3 pulse-icon"
+                style="color: var(--color-vibrant-magenta)"
+              ></i>
+              Future Planning
+            </p>
+            <p
+              id="future_requirements_display"
+              class="whitespace-pre-wrap text-lg"
+              style="color: var(--color-neon-cyan)"
+            >
+              ...
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Enhanced Detailed Computer Inventory Section -->
+      <section id="detailed-section" class="mb-12 p-6">
+        <h2
+          class="text-3xl font-bold mb-8 flex items-center floating"
+        >
+          <i
+            class="fas fa-list-ol mr-4 text-3xl pulse-icon"
+            style="color: var(--color-vibrant-magenta)"
+          ></i>
+          <span style="color: var(--color-neon-cyan)">Detailed Computer Inventory</span>
+        </h2>
+
+        <div
+          id="computers-list"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+        >
+          <!-- Enhanced Loading Message -->
+          <div
+            id="loading-message"
+            class="col-span-full text-center text-2xl py-12"
+            style="color: var(--color-neon-cyan)"
+          >
+            <i class="fas fa-sync-alt loading-spinner mr-4 text-3xl"></i> 
+            Loading detailed inventory...
+          </div>
+        </div>
+      </section>
+
+      <!-- Enhanced Back to Dashboard Button -->
+      <div class="text-center mt-12">
+        <a
+          href="/dashboard"
+          class="back-button text-2xl font-black py-4 px-12 rounded-2xl tracking-wider inline-flex items-center"
+        >
+          <i class="fas fa-arrow-left mr-4 pulse-icon"></i>
+          BACK TO DASHBOARD
+        </a>
+      </div>
+    </div>
+
+    <script>
+      let currentLabId = "";
+
+      // Enhanced Initialization and Data Loading
+      function getLabIdFromQuery() {
+        const params = new URLSearchParams(window.location.search);
+        return params.get("labId") || "CS-205";
+      }
+
+      function initializePage() {
+        currentLabId = getLabIdFromQuery();
+        document.getElementById("lab-id-display").textContent = currentLabId;
+        fetchLabDataAndPopulatePage(currentLabId);
+      }
+
+      // Enhanced Data Fetching and Population
+      function fetchLabDataAndPopulatePage(labId) {
+        console.log('Fetching lab data for labId:', labId);
+        return fetch('/api/inventory/')
+          .then((res) => res.json())
+          .then((data) => {
+            console.log('Received data:', data);
+            // Filter by labId if available; otherwise pick the first record
+            let lab = null;
+            if (Array.isArray(data) && data.length) {
+              if (labId) {
+                // Match by LAB_NAME (primary identifier)
+                lab = data.find((row) => {
+                  return row.LAB_NAME && row.LAB_NAME.toString() === labId.toString();
+                }) || null;
+                
+                if (!lab) {
+                  console.warn(`Lab "${labId}" not found. Available labs:`, data.map(d => d.LAB_NAME));
+                }
+              }
+              if (!lab) {
+                lab = data[0];
+              }
+            }
+            if (!lab) {
+              // Enhanced error handling
+              if (labId) {
+                document.getElementById('lab_name_display').textContent = `Lab "${labId}" not found`;
+                document.getElementById('num_computers_display').textContent = '—';
+                document.getElementById('num_monitors_display').textContent = '—';
+                document.getElementById('num_mouse_display').textContent = '—';
+                document.getElementById('num_keyboards_display').textContent = '—';
+                document.getElementById('num_chairs_display').textContent = '—';
+                document.getElementById('num_cables_display').textContent = '—';
+                document.getElementById('num_cpu_display').textContent = '—';
+                document.getElementById('issues_in_lab_display').textContent = 'Lab not found in database';
+                document.getElementById('future_requirements_display').textContent = 'Please check the lab name and try again';
+                document.getElementById('immediate_requirements_display').textContent = 'Or create a new lab';
+                
+                // Enhanced error display
+                const container = document.getElementById('detailed-section');
+                if (container) {
+                  container.innerHTML = `
+                    <h2 class="text-3xl font-bold mb-8 flex items-center floating" style="color: var(--color-neon-cyan)">
+                      <i class="fas fa-exclamation-triangle mr-4 text-3xl pulse-icon" style="color: var(--color-vibrant-magenta)"></i>
+                      Lab Not Found
+                    </h2>
+                    <div class="col-span-full text-center text-red-400 py-12 rounded-2xl border-2 border-red-500 data-block">
+                      <i class="fas fa-exclamation-circle mr-4 text-red-500 text-4xl pulse-icon"></i> 
+                      Lab "${labId}" was not found in the database.
+                    </div>
+                  `;
+                }
+              }
+              return;
+            }
+
+            // Enhanced data mapping with animations
+            setTimeout(() => {
+              document.getElementById('lab_name_display').textContent = lab.LAB_NAME || '—';
+              document.getElementById('num_computers_display').innerHTML = `
+                <i class="fas fa-desktop mr-3 text-xl pulse-icon" style="color: var(--color-vibrant-magenta)"></i>
+                ${(lab.COMPUTERS ?? lab.no_of_computers) ?? '—'}
+              `;
+              document.getElementById('num_monitors_display').innerHTML = `
+                <i class="fas fa-tv mr-3 text-xl pulse-icon" style="color: var(--color-vibrant-magenta)"></i>
+                ${(lab.MONITORS ?? lab.no_of_monitors) ?? '—'}
+              `;
+              document.getElementById('num_mouse_display').innerHTML = `
+                <i class="fas fa-mouse-pointer mr-3 text-xl pulse-icon" style="color: var(--color-vibrant-magenta)"></i>
+                ${(lab.mouse ?? lab.no_of_mouse) ?? '—'}
+              `;
+              document.getElementById('num_keyboards_display').innerHTML = `
+                <i class="fas fa-keyboard mr-3 text-xl pulse-icon" style="color: var(--color-vibrant-magenta)"></i>
+                ${(lab.keyboard ?? lab.no_of_keyboard) ?? '—'}
+              `;
+              document.getElementById('num_chairs_display').innerHTML = `
+                <i class="fas fa-chair mr-3 text-xl pulse-icon" style="color: var(--color-vibrant-magenta)"></i>
+                ${(lab.computer_chairs ?? lab.no_of_computer_chairs) ?? '—'}
+              `;
+              document.getElementById('num_cables_display').innerHTML = `
+                <i class="fas fa-network-wired mr-3 text-xl pulse-icon" style="color: var(--color-vibrant-magenta)"></i>
+                ${(lab.ethernet_cables ?? lab.no_of_ethernet_cables) ?? '—'}
+              `;
+              document.getElementById('num_cpu_display').innerHTML = `
+                <i class="fas fa-microchip mr-3 text-xl pulse-icon" style="color: var(--color-vibrant-magenta)"></i>
+                ${(lab.CPU_units ?? lab.no_of_CPU_units) ?? '—'}
+              `;
+              document.getElementById('issues_in_lab_display').textContent = (
+                lab.Lab_Requirements_and_Notes_Current_Issues_in_Lab || lab.General_Lab_Issues || lab.Current_Issues_in_lab || 'No general lab issues reported.'
+              );
+              document.getElementById('future_requirements_display').textContent = (
+                lab.Future_Requirements || lab.Future_Planning || 'No future plans documented.'
+              );
+              document.getElementById('immediate_requirements_display').textContent = (
+                lab.Immediate_Requirements || lab.URGENT_Immediate_Needs || 'No immediate urgent needs.'
+              );
+            }, 500);
+
+            // Get detailed inventory from the lab data
+            let detailed = [];
+            if (lab.detailed_inventory && Array.isArray(lab.detailed_inventory)) {
+              detailed = lab.detailed_inventory;
+            } else if (lab.detailed_inventory) {
+              try { 
+                detailed = JSON.parse(lab.detailed_inventory); 
+              } catch (e) { 
+                console.error('Failed to parse detailed_inventory:', e);
+                detailed = [];
+              }
+            }
+
+            // Enhanced computer cards generation
+            setTimeout(() => {
+              generateComputerCards(detailed);
+            }, 1000);
+          })
+          .catch((err) => {
+            console.error('Failed to fetch lab inventory:', err);
+          });
+      }
+
+      // Enhanced Computer Cards Generation
+      function generateComputerCards(inventory) {
+        const listContainer = document.getElementById("computers-list");
+        listContainer.innerHTML = "";
+
+        if (inventory.length === 0) {
+          listContainer.innerHTML = `
+            <div class="col-span-full text-center text-red-400 py-12 rounded-2xl border-2 border-red-500 data-block">
+              <i class="fas fa-exclamation-circle mr-4 text-red-500 text-4xl pulse-icon"></i> 
+              NO COMPUTER INVENTORY FOUND.
+                    </div>
+                 `;
+          return;
+        }
+
+        inventory.forEach((item, index) => {
+          const unitIndex = item.unit;
+          const isWorking = item.isWorking;
+
+          // Enhanced card classes and styling
+          const cardClasses = isWorking ? "status-working" : "status-issue";
+          const statusIcon = isWorking
+            ? "fas fa-check-circle"
+            : "fas fa-times-circle";
+          const statusText = isWorking ? "WORKING" : "NOT WORKING";
+
+          // Enhanced issue block
+          const issueBlock = isWorking
+            ? ""
+            : `<div class="mt-4 pt-4 border-t border-white border-opacity-30">
+                <p class="text-sm font-bold flex items-center mb-2">
+                  <i class="fas fa-wrench mr-2 text-white pulse-icon"></i> 
+                  SPECIFIC ISSUE:
+                </p>
+                <p class="text-sm font-medium italic text-red-200">
+                  ${item.issue || "Issue not specified."}
+                </p>
+                    </div>`;
+
+          // Enhanced assigned user icon
+          const assignedToIcon = isWorking
+            ? "fas fa-user-tag"
+            : "fas fa-user-slash";
+          
+          // Enhanced dynamic status icon class
+          const dynamicStatusIconClass = isWorking
+            ? "text-white pulse-icon"
+            : "text-white pulse-icon";
+
+          const cardHTML = `
+            <div class="p-6 rounded-2xl shadow-lg border-2 border-black transition-all duration-500 transform hover:scale-105 ${cardClasses}" style="animation-delay: ${index * 0.1}s;">
+              <!-- Enhanced Status Badge/Header -->
+              <div class="text-center p-3 rounded-t-xl mb-4 font-black text-lg border-b-2 border-white border-opacity-20">
+                <i class="${statusIcon} mr-3 text-2xl ${dynamicStatusIconClass}"></i> 
+                UNIT ${unitIndex} - ${statusText}
+                        </div>
+
+              <!-- Enhanced Assigned To -->
+              <p class="text-sm font-bold flex items-center mb-3">
+                <i class="${assignedToIcon} mr-3 text-lg pulse-icon" style="color: var(--color-vibrant-magenta);"></i> 
+                ASSIGNED TO: 
+                <span class="ml-2 font-black text-lg">${item.assignedTo || "Unassigned"}</span>
+              </p>
+
+              <!-- Enhanced Issue Block -->
+                        ${issueBlock}
+                    </div>
+                `;
+          listContainer.insertAdjacentHTML("beforeend", cardHTML);
+        });
+      }
+    </script>
+    
+    <script src="{% static 'js/script.js' %}"></script>
+    <script>
+      // Enhanced initialization with better timing
+      document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM Content Loaded');
+        setTimeout(() => {
+      if (typeof initializePage === "function") {
+        initializePage();
+      } else {
+            console.error('initializePage function not found');
+      }
+        }, 500);
+      });
+    </script>
+  </body>
+</html>

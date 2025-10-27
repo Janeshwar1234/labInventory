@@ -1,0 +1,15 @@
+[
+    {
+        "name": "Lab Inventory",
+        "Number of Computers": "hp",
+        "Number of Monitors": "asus",
+        "Number of Mouse": "hp",
+        "Number of Keyboards": "asus",
+        "Number of Computer Chairs": "hp",
+        "Number of Ethernet Cables": "asus",
+        "Number of CPU Units": "hp",
+        "Current Issues in Lab": "5",
+        "Future Requirements": "10",
+        "Immediate Requirements": "90"
+    }
+]
