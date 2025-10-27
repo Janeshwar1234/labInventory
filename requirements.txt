@@ -1,0 +1,20 @@
+# Production requirements for labInventory
+# Pin exact versions where possible to ensure reproducible deployments.
+
+Django==5.2.7
+# WSGI HTTP server for Unix (use this on Linux/WSL/Docker)
+gunicorn==20.1.0
+# Serve static files efficiently in production
+whitenoise==6.4.0
+# Environment / configuration helpers
+python-dotenv==1.0.0
+django-environ==0.10.0
+# Optional: PostgreSQL driver (use if you deploy to Postgres)
+psycopg2-binary==2.9.6
+# Optional utility for parsing DATABASE_URL-style env var
+dj-database-url==1.0.0
+
+# NOTE: Gunicorn does not run natively on Windows. If you intend to run
+# the production server on Windows use Waitress instead (or run Gunicorn
+# inside WSL / Docker):
+# waitress==2.1.2

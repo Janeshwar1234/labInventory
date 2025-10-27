@@ -13,16 +13,22 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    
+
     # 👇 Add your app here
     'compmangement',
 ]
 
 # Set the login page to login_signup.html
 LOGIN_URL = '/login_signup/'
+LOGIN_REDIRECT_URL = '/dashboard/'
+LOGOUT_REDIRECT_URL = '/login_signup/'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+
+    # WhiteNoise middleware - serves static files efficiently
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -69,14 +75,19 @@ TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True
 
+# Static files / WhiteNoise configuration
 STATIC_URL = 'static/'
+
+# Where `collectstatic` will collect files for production
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Your development static folders
 STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# Use WhiteNoise's compressed manifest storage for production (hashed filenames + compression)
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Use Custom User Model
 AUTH_USER_MODEL = 'compmangement.CustomUser'
-
-# Login/Logout URLs
-LOGIN_URL = '/login_signup/'
-LOGIN_REDIRECT_URL = '/dashboard/'
-LOGOUT_REDIRECT_URL = '/login_signup/'
